@@ -13,11 +13,12 @@ jobs:
 
       - name: Apply UI overlay
         run: |
-          if [ -f overlay.zip ]; then
-            unzip -o overlay.zip -d .
-            echo "overlay.zip applied"
+          ZIP=$(ls nimbo-ui-*.zip 2>/dev/null | sort -V | tail -1)
+          if [ -n "$ZIP" ]; then
+            unzip -o "$ZIP" -d .
+            echo "$ZIP applied"
           else
-            echo "no overlay.zip found, building the original launcher"
+            echo "no nimbo-ui zip found, building the original launcher"
           fi
 
       - name: Get LTW
@@ -56,10 +57,10 @@ jobs:
         run: |
           gradle :app_mojo:assembleFullDebug
           mkdir out
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/launcher-debug.apk
+          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/Nimbo-Launcher.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: launcher-apk
-          path: out/launcher-debug.apk
+          name: Nimbo-Launcher-apk
+          path: out/Nimbo-Launcher.apk
