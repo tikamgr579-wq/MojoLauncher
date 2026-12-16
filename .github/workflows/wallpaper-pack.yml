@@ -1,1 +1,4 @@
-
+name: wallpaper-pack
+on: workflow_dispatch
+permissions: {contents: write}
+jobs: {publish: {runs-on: ubuntu-latest, steps: [{uses: "actions/checkout@v4"}, {name: Unpack, run: "mkdir -p wallpaper-packs && for z in wp-pack-*.zip; do unzip -o -j \"$z\" -d wallpaper-packs && git rm -f \"$z\"; done && git config user.name github-actions && git config user.email actions@users.noreply.github.com && git add wallpaper-packs && git commit -m 'Add wallpaper packs' && git push"}]}}
