@@ -1,46 +1,32 @@
 name: cryo-ui-build
+
 on:
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-22.04
+    env:
+      CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
         with:
           submodules: true
 
       - name: Apply UI overlay
         run: |
-          ZIP=$(ls nimbo-ui-*.zip 2>/dev/null | sort -V | tail -1)
-          if [ -n "$ZIP" ]; then
-            unzip -o "$ZIP" -d .
-            echo "$ZIP applied"
-          else
-            echo "no nimbo-ui zip found, building the original launcher"
-          fi
+          Z=$(ls nimbo-ui-*.zip | sort -V | tail -1)
+          echo "Using $Z"
+          unzip -o "$Z"
 
+      # Pinned to the older LTW build (Dec 12, 2026). The newest LTW (Dec 19) breaks the game window on this phone.
       - name: Get LTW
         uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
         with:
           repo: MojoLauncher/LTW
-          workflow: android.yml
-          workflow_conclusion: success
+          run_id: 49023392262
           name: output-aar
-          path: app_mojo/libs
-
-      - name: Get Mesa
-        uses: dawidd6/action-download-artifact@v6
-        continue-on-error: true
-        with:
-          github_token: ${{ secrets.MESA_ACTIONS }}
-          repo: MojoLauncher/mesa-unified2
-          workflow: android.yml
-          workflow_conclusion: success
-          branch: mojo/26.3
-          name: mesa-aar
           path: app_mojo/libs
 
       - uses: gradle/actions/setup-gradle@v4
@@ -48,19 +34,16 @@ jobs:
           gradle-version: "8.14.5"
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v3
         with:
-          distribution: temurin
-          java-version: "17"
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Build debug APK
-        run: |
-          gradle :app_mojo:assembleFullDebug
-          mkdir out
-          mv app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk out/Nimbo-Launcher.apk
+        run: gradle :app_mojo:assembleFullDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Nimbo-Launcher-apk
-          path: out/Nimbo-Launcher.apk
+          path: app_mojo/build/outputs/apk/full/debug/app_mojo-full-debug.apk
